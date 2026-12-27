@@ -111,7 +111,7 @@ The pages in [`docs/src`](docs/src) describe the [method](docs/src/method.md) an
 
 ## Use of AI
 
-The code, the tests and the documentation were written with Claude Opus 5.6, a model by Anthropic, through Claude Code.
+The code, the tests and the documentation were written with AI models by Anthropic, through Claude Code.
 
 ## License
 
