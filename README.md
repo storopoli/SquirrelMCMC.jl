@@ -1,8 +1,9 @@
 # SquirrelMCMC.jl
 
 [![CI](https://github.com/storopoli/SquirrelMCMC.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/storopoli/SquirrelMCMC.jl/actions/workflows/CI.yml)
+<!-- TODO: add the Codecov and documentation badges once the repository is public. -->
 
-SquirrelMCMC.jl makes the quantiles and credible intervals of a [Turing.jl](https://turinglang.org) chain more precise without more draws. It computes the gradient of the log density once at every draw and uses it to correct the quantiles of one parameter at a time. The method is SQUIRREL, short for score-corrected quantiles and intervals by reusing recorded log-density gradients.
+SquirrelMCMC.jl makes the quantiles and credible intervals of a [Turing.jl](https://turinglang.org) chain more precise without more draws. It computes the gradient of the log density once at every draw and uses it to correct the quantiles of one parameter at a time. The method is SQUIRREL, short for score-corrected quantiles and intervals by reusing recorded log-density gradients. It is described in the paper *SQUIRREL: posterior quantiles and credible intervals from the gradients that Hamiltonian Monte Carlo already computes* ([arXiv: TODO](https://arxiv.org/abs/TODO)).
 
 ## Installation
 

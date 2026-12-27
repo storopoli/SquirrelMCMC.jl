@@ -1,6 +1,6 @@
 # Method
 
-SQUIRREL estimates the probability ``P(x_j \le q)`` for one unconstrained parameter ``x_j`` and solves for the ``q`` at which it equals the wanted level. The paper that introduces it, *SQUIRREL: posterior quantiles and credible intervals from the gradients that Hamiltonian Monte Carlo already computes*, is not published yet. The package follows it step by step and uses its constants.
+SQUIRREL estimates the probability ``P(x_j \le q)`` for one unconstrained parameter ``x_j`` and solves for the ``q`` at which it equals the wanted level. The paper that introduces it, *SQUIRREL: posterior quantiles and credible intervals from the gradients that Hamiltonian Monte Carlo already computes* ([arXiv: TODO](https://arxiv.org/abs/TODO)), is not published yet. The package follows it step by step and uses its constants.
 
 ## The identity
 
