@@ -32,7 +32,7 @@ A chain uses the corrected quantile only if it estimates a smaller variance for 
 
 ## What the package adds
 
-The estimate for several chains is the mean of the quantiles of the chains, on the unconstrained scale, and its standard error is the root of the sum of their squared standard errors divided by the number of chains. If no chain uses the correction, the estimate is the sample quantile of all draws together.
+The estimate for several chains is the mean of the quantiles of the chains, on the unconstrained scale, and its standard error is the root of the sum of their squared standard errors divided by the number of chains. A warning is given if the chains disagree by more than 5 of their standard errors. If no chain uses the correction, the estimate is the sample quantile of all draws together.
 
 The grid causes an error of up to ``5 \cdot 10^{-5}`` standard deviations of the parameter, which is the same in every chain. The package adds it to the standard error. It only shows if the correction removes nearly all of the Monte Carlo error.
 

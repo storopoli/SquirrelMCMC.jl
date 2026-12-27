@@ -2,7 +2,7 @@
 
 ## Chains that have not mixed
 
-The correction uses the draws it gets. If the chains have missed a mode, the corrected quantiles miss it too, and their small standard errors do not show it. Check convergence first. `squirrel` computes the split R-hat of every parameter and gives a warning if one is above 1.05.
+The correction uses the draws it gets. If the chains have missed a mode, the corrected quantiles miss it too, and their small standard errors do not show it. Check convergence first. `squirrel` computes the split R-hat of every parameter and gives a warning if one is above 1.05. It gives a second warning if the quantiles of the chains are much further apart than their standard errors allow (5 times). This finds a chain that got stuck even if R-hat is still small.
 
 ## Jumps in the density
 

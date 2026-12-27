@@ -75,6 +75,15 @@ end
     @test startswith(t[4].note, "R-hat")
 end
 
+@testset "chains that disagree although R-hat is small" begin
+    # One of eight chains is off by half a standard deviation in all its draws.
+    X, G = chains(StableRNG(29), (:normal, :skewed), 1000, 8)
+    @test_logs squirrel(X, G)
+    X[:, 3, 1] .+= 0.5
+    t = @test_logs (:warn, r"different quantiles.*Parameters: 1$") squirrel(X, G)
+    @test all(r -> r.note == (r.parameter == 1 ? "chains disagree" : ""), t)
+end
+
 @testset "a parameter that never moves" begin
     X, G = chains(StableRNG(26), (:normal, :skewed), 300, 2)
     X[:, :, 2] .= 0.1
@@ -92,6 +101,16 @@ end
     t = @test_logs (:warn, r"R-hat") match_mode = :any squirrel(X, G; probs=0.5)
     @test t[1].corrected <= 1
     @test isfinite(t[1].quantile)
+end
+
+@testset "a chain that is stuck for a while" begin
+    x = randn(StableRNG(28), 1000, 4)
+    x[301:900, 2] .= 0.0
+    # The draws equal to 0 are 15% of all, more than two standard errors.
+    plain = SquirrelMCMC.plain_quantile(x, 0.5)
+    @test plain.value == 0
+    @test 0.01 < plain.se < 0.5
+    @test SquirrelMCMC.plain_quantile(ones(100, 2), 0.5) == (; value=1.0, se=0.0)
 end
 
 @testset "the smallest chains" begin

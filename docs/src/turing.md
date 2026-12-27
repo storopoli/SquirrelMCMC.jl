@@ -31,7 +31,7 @@ A variable is corrected if each of its entries is a monotone function of one unc
 
 Other variables keep their plain quantiles, with a note in the table. These are
 
-- simplexes and correlation or covariance matrices, such as `Dirichlet` and `LKJCholesky`;
+- simplexes, ordered vectors, and correlation or covariance matrices, such as `Dirichlet` and `LKJCholesky`;
 - parameters whose bounds depend on other parameters, such as `u ~ Uniform(0, b)`;
 - functions of several parameters, such as `θ := μ .+ τ .* z`.
 

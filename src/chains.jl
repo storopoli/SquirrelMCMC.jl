@@ -4,6 +4,9 @@
 const MIN_DRAWS = 20
 const FEW_DRAWS = 200
 const MAX_RHAT = 1.05
+# The estimates of the chains may spread by this many times their standard errors. In the
+# benchmark of the paper with Turing, chains that had mixed stayed below 2.
+const MAX_SPREAD = 5
 
 # The draws and gradients of each chain on the unconstrained scale, as d × n matrices.
 struct Chains
@@ -74,16 +77,23 @@ function split_rhat(values)
 end
 
 # The p-quantile of all draws together, and its standard error: that of the share of draws
-# below it, by batch means, carried to the scale of the draws by the sample quantiles.
+# below it, by batch means, carried to the scale of the draws by the sample quantiles on both
+# sides. If a chain that did not move for a while makes these two equal, they are taken
+# further apart, so that the error is 0 only if all draws are equal.
 function plain_quantile(values, p)
     n, m = size(values)
     x = sort!(vec(copy(values)))
     q = quantile(x, p; sorted=true)
     v = sum(max(mean_variance(indicator(c, q)), p * (1 - p) / n) for c in eachcol(values))
     s = sqrt(v) / m
-    lo, hi = max(p - s, 0), min(p + s, 1)
-    slope = (quantile(x, hi; sorted=true) - quantile(x, lo; sorted=true)) / (hi - lo)
-    return (; value=q, se=s * slope)
+    first(x) == last(x) && return (; value=q, se=0.0)
+    width = s
+    while true
+        lo, hi = max(p - width, 0), min(p + width, 1)
+        distance = quantile(x, hi; sorted=true) - quantile(x, lo; sorted=true)
+        distance > 0 && return (; value=q, se=s * distance / (hi - lo))
+        width *= 2
+    end
 end
 
 # For one quantity, the note on it and, for each probability, the plain quantile and, if at
@@ -96,7 +106,7 @@ function estimate_quantity(chains::Chains, quantity::Quantity, probs)
     note = moves ? quantity.note : "constant"
     if isempty(note)
         rhat = split_rhat(values)
-        rhat <= MAX_RHAT || (note = "R-hat $(round(rhat; digits=2))")
+        rhat <= MAX_RHAT || (note = "R-hat $(round(rhat; digits=3))")
     end
     j > 0 && moves || return (; note, plain, average=map(Returns(nothing), probs))
     fits = [halves(X, G, j) for (X, G) in zip(chains.draws, chains.gradients)]
@@ -107,24 +117,25 @@ function estimate_quantity(chains::Chains, quantity::Quantity, probs)
 end
 
 # The mean over the chains of the quantile of coordinate j, corrected in the chains where
-# the rule allows it. `nothing` if no chain is corrected.
+# the rule allows it. `nothing` if no chain is corrected. The chains disagree if their
+# estimates are further apart than the standard errors allow, which shows a stuck chain that
+# R-hat has missed.
 function average_quantile(chains, fits, j, p)
-    total, variance, corrected = 0.0, 0.0, 0
-    for (H, X) in zip(fits, chains.draws)
+    corrected = 0
+    results = map(fits, chains.draws) do H, X
         x = X[j, :]
         result = corrected_quantile(H, p, x)
-        if isnothing(result)
-            result = plain_quantile(reshape(x, :, 1), p)
-        else
-            corrected += 1
-        end
-        total += result.value
-        variance += result.se^2
+        isnothing(result) && return plain_quantile(reshape(x, :, 1), p)
+        corrected += 1
+        return result
     end
     corrected == 0 && return nothing
-    m = length(fits)
-    scale = maximum(X -> std(view(X, j, :)), chains.draws)
-    return (; value=total / m, se=hypot(sqrt(variance) / m, GRID_ERROR * scale), corrected)
+    m = length(results)
+    values = [r.value for r in results]
+    variance = sum(r -> r.se^2, results) / m
+    grid = GRID_ERROR * maximum(X -> std(view(X, j, :)), chains.draws)
+    disagree = m > 1 && std(values) > MAX_SPREAD * hypot(sqrt(variance), grid)
+    return (; value=mean(values), se=hypot(sqrt(variance / m), grid), corrected, disagree)
 end
 
 # The table for all quantities. The estimates are shared among the threads. The functions
@@ -141,11 +152,19 @@ function estimate_quantities(chains::Chains, quantities, probs)
         (quantity, result) in zip(quantities, results) for
         (p, plain, average) in zip(probs, result.plain, result.average)
     ]
-    mixed_badly = unique(r.parameter for r in rows if startswith(r.note, "R-hat"))
-    isempty(mixed_badly) ||
-        @warn "R-hat is above $MAX_RHAT, so the chains have not mixed, and the correction " *
-            "does not repair that. Parameters: $(join(mixed_badly, ", "))"
+    warn_on(rows, "R-hat", "R-hat is above $MAX_RHAT")
+    warn_on(rows, DISAGREE, "The chains give different quantiles")
     return QuantileTable(rows)
+end
+
+const DISAGREE = "chains disagree"
+
+function warn_on(rows, note, problem)
+    parameters = unique(r.parameter for r in rows if startswith(r.note, note))
+    isempty(parameters) ||
+        @warn "$problem, so the chains have not mixed, and the correction does not repair " *
+            "that. Parameters: $(join(parameters, ", "))"
+    return nothing
 end
 
 function table_row(quantity, prob, plain, average, note, chains)
@@ -156,6 +175,7 @@ function table_row(quantity, prob, plain, average, note, chains)
         corrected = average.corrected
         value = f(average.value)
         se = abs(f(average.value + average.se) - f(average.value - average.se)) / 2
+        isempty(note) && average.disagree && (note = DISAGREE)
     end
     return (;
         parameter=quantity.name,

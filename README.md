@@ -92,13 +92,17 @@ The effect `θ[1]` depends on three parameters. Only quantities that follow from
 
 The result is a vector of named tuples and also a table for packages that use Tables.jl, for example `DataFrame(squirrel(model, chain))`. Pass `probs` for other quantiles, and `adtype` for another automatic differentiation backend.
 
+## How much it gains
+
+The [benchmark of the paper](https://github.com/storopoli/squirrel-benchmarks) runs 69 posteriors from [posteriordb](https://github.com/stan-dev/posteriordb) with Turing. On the 61 that NUTS samples well, the median gain for a single chain of 1,000 draws is about 6,000 for linear regressions, 27 for hierarchical models and 3,000 for the others. A gain of 27 means that the plain quantile needs 27 times as many draws for the same precision. The gain differs a lot between the parameters of one model, so look at the standard errors in the table.
+
 ## Other samplers and languages
 
 `squirrel(draws, gradients)` works without Turing. Both arguments are arrays of size (draws, chains, parameters) on the unconstrained scale, for example from the `diagnostic_file` of CmdStan. That file has the gradients with the opposite sign, so change it first.
 
 ## When not to use it
 
-- The chains must have mixed. A mode that they missed is also missing from the corrected quantiles. `squirrel` warns if R-hat is above 1.05.
+- The chains must have mixed. A mode that they missed is also missing from the corrected quantiles. `squirrel` warns if R-hat is above 1.05 or if the chains give clearly different quantiles.
 - The log density must have no jumps, such as those from `@addlogprob! -Inf` or an `if` on a parameter. The corrected quantiles are then biased, and their standard errors do not show it. Bounds that come from a prior, as in `Uniform(0, 1)`, are fine.
 - Discrete parameters are not supported. The entries of a simplex or a correlation matrix keep their plain quantiles.
 - Group effects and their standard deviations often gain little. In centred models they can have gradients without a mean, and then neither the correction nor its standard error can be trusted. Use the non-centred form if you can.

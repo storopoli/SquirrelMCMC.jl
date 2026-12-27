@@ -29,7 +29,7 @@ The exact 5% quantile of both parameters is −1.644854. For a normal distributi
 
 ## Reading the table
 
-`quantile` is the corrected estimate and `se` its Monte Carlo standard error. `plain` and `plain se` are the sample quantile of all draws and its standard error. `corrected` counts the chains in which the correction was used. A `note` says why a parameter was not corrected, or that its chains have not mixed.
+`quantile` is the corrected estimate and `se` its Monte Carlo standard error. `plain` and `plain se` are the sample quantile of all draws and its standard error. `corrected` counts the chains in which the correction was used. A `note` says why a parameter was not corrected, or gives the R-hat of chains that have not mixed, or says that the chains disagree.
 
 The rows are named tuples, so the usual functions for vectors work:
 
