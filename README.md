@@ -1,7 +1,8 @@
 # SquirrelMCMC.jl
 
+[![Dev docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://storopoli.github.io/SquirrelMCMC.jl/dev/)
 [![CI](https://github.com/storopoli/SquirrelMCMC.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/storopoli/SquirrelMCMC.jl/actions/workflows/CI.yml)
-<!-- TODO: add the Codecov and documentation badges once the repository is public. -->
+[![Coverage](https://codecov.io/gh/storopoli/SquirrelMCMC.jl/branch/main/graph/badge.svg)](https://codecov.io/gh/storopoli/SquirrelMCMC.jl)
 
 SquirrelMCMC.jl makes the quantiles and credible intervals of a [Turing.jl](https://turinglang.org) chain more precise without more draws. It computes the gradient of the log density once at every draw and uses it to correct the quantiles of one parameter at a time. The method is SQUIRREL, short for score-corrected quantiles and intervals by reusing recorded log-density gradients. It is described in the paper *SQUIRREL: posterior quantiles and credible intervals from the gradients that Hamiltonian Monte Carlo already computes* ([arXiv: TODO](https://arxiv.org/abs/TODO)).
 
@@ -107,7 +108,7 @@ The [benchmark of the paper](https://github.com/storopoli/squirrel-benchmarks) r
 - Discrete parameters are not supported. The entries of a simplex or a correlation matrix keep their plain quantiles.
 - Group effects and their standard deviations often gain little. In centred models they can have gradients without a mean, and then neither the correction nor its standard error can be trusted. Use the non-centred form if you can.
 
-The pages in [`docs/src`](docs/src) describe the [method](docs/src/method.md) and its [limits](docs/src/limits.md).
+The [documentation](https://storopoli.github.io/SquirrelMCMC.jl/dev/) describes the [method](https://storopoli.github.io/SquirrelMCMC.jl/dev/method/) and its [limits](https://storopoli.github.io/SquirrelMCMC.jl/dev/limits/).
 
 ## Use of AI
 
