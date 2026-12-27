@@ -43,6 +43,9 @@ end
     # What Turing 0.50 returns.
     samples = Matrix(AbstractMCMC.to_samples(ParamsWithStats, CHAIN, REGRESSION))
     @test same(squirrel(REGRESSION, AbstractMCMC.SamplingOutput(samples)))
+    # Draws without statistics.
+    params = [s.params for s in samples]
+    @test same(squirrel(REGRESSION, AbstractMCMC.SamplingOutput(params)))
     # One chain, sampled without `MCMCThreads`.
     single = sample(StableRNG(1), REGRESSION, NUTS(), 200; verbose=false)
     @test all(r -> r.chains == 1, squirrel(REGRESSION, single))
@@ -61,6 +64,8 @@ end
     @test_throws "differs from the one stored" squirrel(other, CHAIN)
     @test_throws "cannot be evaluated" squirrel(gaussian(Y_DATA), CHAIN)
     @test_throws "cannot read the draws" squirrel(REGRESSION, randn(10, 3))
+    unnamed = AbstractMCMC.SamplingOutput(randn(10, 3))
+    @test_throws "without the names" squirrel(REGRESSION, unnamed)
     @test_throws "`probs`" squirrel(REGRESSION, CHAIN; probs=2)
 
     @model function mixture(y)
