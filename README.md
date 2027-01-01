@@ -1,5 +1,6 @@
 # SquirrelMCMC.jl
 
+[![Stable docs](https://img.shields.io/badge/docs-stable-blue.svg)](https://storopoli.github.io/SquirrelMCMC.jl/stable/)
 [![Dev docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://storopoli.github.io/SquirrelMCMC.jl/dev/)
 [![CI](https://github.com/storopoli/SquirrelMCMC.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/storopoli/SquirrelMCMC.jl/actions/workflows/CI.yml)
 [![Coverage](https://codecov.io/gh/storopoli/SquirrelMCMC.jl/branch/main/graph/badge.svg)](https://codecov.io/gh/storopoli/SquirrelMCMC.jl)
@@ -8,12 +9,12 @@ SquirrelMCMC.jl makes the quantiles and credible intervals of a [Turing.jl](http
 
 ## Installation
 
-The package is not registered yet. It needs Julia 1.10 or later.
-
 ```julia
 using Pkg
-Pkg.add(url="https://github.com/storopoli/SquirrelMCMC.jl")
+Pkg.add("SquirrelMCMC")
 ```
+
+It needs Julia 1.10 or later.
 
 ## A regression
 
@@ -108,7 +109,7 @@ The [benchmark of the paper](https://github.com/storopoli/squirrel-benchmarks) r
 - Discrete parameters are not supported. The entries of a simplex or a correlation matrix keep their plain quantiles.
 - Group effects and their standard deviations often gain little. In centred models they can have gradients without a mean, and then neither the correction nor its standard error can be trusted. Use the non-centred form if you can.
 
-The [documentation](https://storopoli.github.io/SquirrelMCMC.jl/dev/) describes the [method](https://storopoli.github.io/SquirrelMCMC.jl/dev/method/) and its [limits](https://storopoli.github.io/SquirrelMCMC.jl/dev/limits/).
+The [documentation](https://storopoli.github.io/SquirrelMCMC.jl/stable/) describes the [method](https://storopoli.github.io/SquirrelMCMC.jl/stable/method/) and its [limits](https://storopoli.github.io/SquirrelMCMC.jl/stable/limits/).
 
 ## Use of AI
 
