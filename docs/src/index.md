@@ -4,6 +4,15 @@ SquirrelMCMC.jl corrects the posterior quantiles of a Markov chain with the grad
 
 For a Turing model, pass the model and its chain to [`squirrel`](@ref). [Turing models](turing.md) has the details. For any other sampler, pass the draws and the gradients.
 
+## Installation
+
+```julia
+using Pkg
+Pkg.add("SquirrelMCMC")
+```
+
+It needs Julia 1.10 or later. The Turing support is a package extension, which loads together with Turing.
+
 ## Draws and gradients
 
 Both are arrays of size (draws, chains, parameters), without the warm-up. They must be on the scale the sampler works on, where the parameters have no bounds, and the log density must include the Jacobian terms of the transformations to that scale.
